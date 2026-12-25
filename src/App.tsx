@@ -14,6 +14,19 @@ function App() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [formStatus, setFormStatus] = useState('');
   const [formError, setFormError] = useState('');
+  const [pastHero, setPastHero] = useState(false);
+
+  // The floating WhatsApp button stays hidden while the hero is on screen so it never covers it.
+  useEffect(() => {
+    const hero = document.getElementById('home');
+    if (!hero || !('IntersectionObserver' in window)) {
+      setPastHero(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => setPastHero(!entry.isIntersecting), { rootMargin: '0px 0px -50% 0px' });
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const hash = window.location.hash.slice(1);
@@ -83,7 +96,7 @@ function App() {
   const actionLink = `https://wa.me/${site.whatsapp}`;
 
   return (
-    <main className="min-h-[100dvh] overflow-hidden">
+    <main className="min-h-[100dvh] overflow-x-clip">
       <div className="bg-[#102b45] text-[#e7f4f3]">
         <div className="wrap flex min-h-10 items-center justify-between gap-3 text-[10px] tracking-[.08em] sm:text-[11px]">
           <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[#f5aa2e]" /> Serving homes & businesses across Uttar Pradesh</span>
@@ -94,7 +107,7 @@ function App() {
       <header className="sticky top-0 z-50 border-b border-[#dce4e5] bg-[#f8f8f4]/95 shadow-[0_5px_22px_rgba(19,48,59,.045)] backdrop-blur-xl">
         <div className="wrap flex h-[78px] items-center justify-between">
           <Logo showName />
-          <nav className="hidden items-center gap-7 lg:flex" aria-label="Main navigation">
+          <nav className="hidden items-center gap-5 whitespace-nowrap lg:flex xl:gap-7" aria-label="Main navigation">
             {navLinks.map((item) => <a key={item.href} href={item.href} className="relative py-2 text-[12px] font-semibold text-[#31475b] transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-[#0b8990] after:transition-transform hover:text-[#078c99] hover:after:scale-x-100">{item.label}</a>)}
           </nav>
           <div className="hidden items-center gap-3 lg:flex">
@@ -103,7 +116,7 @@ function App() {
           </div>
           <button className="grid h-11 w-11 place-items-center rounded-full border border-[#d3dfe1] text-[#132d45] lg:hidden focus-ring" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
         </div>
-        {menuOpen && <div className="menu-panel absolute inset-x-0 top-full border-b border-[#dce4e5] bg-[#f8f8f4] px-5 pb-6 shadow-xl lg:hidden">
+        {menuOpen && <div className="menu-panel absolute inset-x-0 top-full max-h-[calc(100dvh-78px)] overflow-y-auto overscroll-contain border-b border-[#dce4e5] bg-[#f8f8f4] px-5 pb-6 shadow-xl lg:hidden">
           <nav aria-label="Mobile navigation" className="mx-auto flex max-w-lg flex-col">
             {navLinks.map((item) => <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)} className="border-b border-[#e2e9e8] py-3.5 text-sm font-semibold text-[#253b50]">{item.label}</a>)}
             <button onClick={quote} className="mt-4 flex items-center justify-center gap-2 rounded-full bg-[#102b45] py-3.5 text-sm font-bold text-white">Get free quote <ArrowRight size={16} /></button>
@@ -115,20 +128,20 @@ function App() {
         </div>}
       </header>
 
-      <section id="home" className="relative min-h-[650px] overflow-hidden bg-[#102b45] text-white md:min-h-[730px]">
+      <section id="home" className="hero relative flex flex-col overflow-hidden bg-[#102b45] text-white">
         <div className="hero-photo absolute inset-0" />
         <div className="absolute -right-40 -top-32 h-[570px] w-[570px] rounded-full border border-white/10" />
         <div className="absolute -right-16 -top-1 h-[420px] w-[420px] rounded-full border border-white/10" />
-        <div className="wrap relative z-10 grid min-h-[650px] content-center pb-[180px] pt-16 sm:pb-20 md:min-h-[730px] md:grid-cols-[1.05fr_.95fr] md:items-center md:pb-24">
-          <div className="max-w-[690px]">
+        <div className="hero-body wrap relative z-10 grid flex-1 content-center gap-8 py-12 sm:py-16 md:grid-cols-[1.05fr_.95fr] md:items-center">
+          <div className="min-w-0 max-w-[690px]">
             <p className="eyebrow reveal text-[#8ce0df]">Solar, made local</p>
-            <h1 className="font-display reveal delay-1 mt-6 max-w-[740px] text-[clamp(46px,7.1vw,86px)] font-semibold leading-[1.01] tracking-[-.065em]">Powering Uttar Pradesh with <span className="text-[#5bd2d2]">clean energy.</span></h1>
+            <h1 className="font-display reveal delay-1 hero-title mt-6 max-w-[740px] font-semibold leading-[1.01] tracking-[-.065em]">Powering Uttar Pradesh with <span className="text-[#5bd2d2]">clean energy.</span></h1>
             <p className="reveal delay-2 mt-6 max-w-[510px] text-[15px] leading-7 text-[#e1eaf0] md:text-[17px]">Complete solar EPC for homes and businesses — from thoughtful system design and installation to the support that follows.</p>
-            <div className="reveal delay-3 mt-8 flex flex-wrap gap-3">
-              <button onClick={quote} className="group flex min-h-14 items-center gap-5 rounded-full bg-[#f4ad38] px-6 text-sm font-bold text-[#142b42] shadow-[0_10px_30px_rgba(244,173,56,.18)] transition hover:-translate-y-0.5 hover:bg-[#ffd17c] focus-ring">Get a free quote <ArrowUpRight size={17} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></button>
-              <a href={`tel:+91${site.phone}`} className="flex min-h-14 items-center gap-3 rounded-full border border-white/35 px-6 text-sm font-bold text-white transition hover:bg-white/10 focus-ring"><Phone size={16} /> Call now</a>
+            <div className="hero-actions reveal delay-3 mt-8 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap">
+              <button onClick={quote} className="group flex min-h-14 items-center justify-center gap-5 rounded-full bg-[#f4ad38] px-6 text-sm font-bold text-[#142b42] shadow-[0_10px_30px_rgba(244,173,56,.18)] transition hover:-translate-y-0.5 hover:bg-[#ffd17c] focus-ring">Get a free quote <ArrowUpRight size={17} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></button>
+              <a href={`tel:+91${site.phone}`} className="flex min-h-14 items-center justify-center gap-3 rounded-full border border-white/35 px-6 text-sm font-bold text-white transition hover:bg-white/10 focus-ring"><Phone size={16} /> Call now</a>
             </div>
-            <div className="mt-12 hidden items-center gap-3 text-xs text-[#c6d8e1] sm:flex"><span className="grid h-8 w-8 place-items-center rounded-full border border-white/25"><Compass size={15} /></span> Lucknow & Auraiya · Service across Uttar Pradesh</div>
+            <div className="hero-location mt-10 hidden items-center gap-3 text-xs text-[#c6d8e1] sm:flex"><span className="grid h-8 w-8 place-items-center rounded-full border border-white/25"><Compass size={15} /></span> Lucknow & Auraiya · Service across Uttar Pradesh</div>
           </div>
           <div className="hidden justify-end md:flex">
             <div className="relative mt-0 w-[238px] rounded-[26px] border border-white/20 bg-[#102b45]/72 p-7 shadow-2xl backdrop-blur-md">
@@ -142,15 +155,15 @@ function App() {
             </div>
           </div>
         </div>
-        <div className="absolute bottom-0 left-0 right-0 border-t border-white/15 bg-[#0e2941]/65 backdrop-blur">
-          <div className="wrap grid grid-cols-2 divide-x divide-white/15 py-4 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="relative z-10 border-t border-white/15 bg-[#0e2941]/65 backdrop-blur">
+          <div className="stats-grid wrap grid grid-cols-2 gap-y-2 py-4 md:grid-cols-5">
             {[
               [site.projects, 'Solar Projects Completed'],
               [site.capacityInstalled, 'Capacity Installed'],
               ['2025', 'established'],
               ['UP-wide', 'service area'],
               ['EPC + AMC', 'end-to-end care'],
-            ].map(([value, label], index) => <div key={label} className={`px-4 py-2 first:pl-0 md:px-8 ${index === 4 ? 'col-span-2 text-center sm:col-span-1 sm:col-start-2 sm:text-left lg:col-start-auto' : ''}`}><p className="font-display text-lg font-semibold tracking-tight text-white md:text-xl">{value}</p><p className="mt-1 text-[10px] text-[#c5d8e1] md:text-xs">{label}</p></div>)}
+            ].map(([value, label]) => <div key={label} className="stat min-w-0 px-3 py-2 lg:px-8"><p className="font-display text-lg font-semibold tracking-tight text-white md:text-xl">{value}</p><p className="mt-1 text-[10px] text-[#c5d8e1] md:text-xs">{label}</p></div>)}
           </div>
         </div>
       </section>
@@ -367,7 +380,7 @@ function App() {
         </div>
       </section>
 
-      <footer className="bg-[#0d243a] py-12 text-white">
+      <footer className="site-footer bg-[#0d243a] pt-12 text-white">
         <div className="wrap">
           <div className="grid gap-10 border-b border-white/15 pb-10 md:grid-cols-[1.2fr_.8fr_1fr]">
             <div><Logo compact /><p className="mt-4 text-[10px] font-bold tracking-[.18em] text-[#f4ad38]">{site.tagline}</p><p className="mt-4 max-w-[280px] text-xs leading-6 text-[#b9cbd4]">Solar EPC, installation and ongoing support for homes and businesses across Uttar Pradesh.</p></div>
@@ -377,13 +390,13 @@ function App() {
           <div className="flex flex-col justify-between gap-4 pt-6 text-[10px] text-[#92a6b2] sm:flex-row sm:items-center"><p>© {new Date().getFullYear()} Unity Solar. All rights reserved.</p><div className="flex flex-wrap gap-x-5 gap-y-2"><a href={site.maps} target="_blank" rel="noreferrer" className="hover:text-white">Google Maps</a><a href={site.instagram} target="_blank" rel="noreferrer" className="hover:text-white">Instagram</a><span title="Privacy policy details will be added by Unity Solar">Privacy Policy · Details coming soon</span></div></div>
         </div>
       </footer>
-      <a href={actionLink} target="_blank" rel="noreferrer" aria-label="Chat with Unity Solar on WhatsApp" className="floating-whatsapp fixed bottom-6 right-6 z-[60] hidden min-h-14 items-center gap-3 rounded-full bg-[#087c70] px-5 text-sm font-bold !text-white transition duration-200 focus-ring lg:inline-flex">
+      <a href={actionLink} target="_blank" rel="noreferrer" aria-label="Chat with Unity Solar on WhatsApp" className={`floating-whatsapp fixed bottom-6 right-6 z-[60] hidden min-h-14 items-center gap-3 rounded-full bg-[#087c70] px-5 text-sm font-bold !text-white transition-all duration-200 focus-ring lg:inline-flex ${pastHero ? '' : 'invisible translate-y-3 opacity-0'}`}>
         <MessageCircle size={19} strokeWidth={2.2} /> Chat on WhatsApp <ArrowUpRight size={15} />
       </a>
-      <div role="group" aria-label="Quick contact actions" className="mobile-actions fixed inset-x-0 bottom-0 z-40 grid grid-cols-[1.05fr_.9fr_1.15fr] gap-2 border-t border-[#dbe3df] bg-[#f8f8f4]/95 p-2 backdrop-blur-lg lg:hidden">
-        <button type="button" onClick={quote} className="flex min-h-12 items-center justify-center gap-1 rounded-full bg-[#f4ad38] px-2 text-[11px] font-bold text-[#142b42] focus-ring"><ArrowUpRight size={14} /> Quote</button>
-        <a href={`tel:+91${site.phone}`} aria-label={`Call Unity Solar at ${site.phoneDisplay}`} className="flex min-h-12 items-center justify-center gap-1 rounded-full bg-[#102b45] px-2 text-[11px] font-bold !text-white focus-ring"><Phone size={14} /> Call</a>
-        <a href={actionLink} target="_blank" rel="noreferrer" aria-label="Message Unity Solar on WhatsApp" className="flex min-h-12 items-center justify-center gap-1 rounded-full bg-[#087c70] px-2 text-[11px] font-bold !text-white focus-ring"><MessageCircle size={14} /> WhatsApp</a>
+      <div role="group" aria-label="Quick contact actions" className="mobile-actions fixed inset-x-0 bottom-0 z-40 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.15fr)] gap-2 border-t border-[#dbe3df] bg-[#f8f8f4]/95 pt-2 backdrop-blur-lg lg:hidden">
+        <button type="button" onClick={quote} className="flex min-h-12 items-center justify-center gap-1 rounded-full bg-[#f4ad38] whitespace-nowrap px-2 text-xs font-bold text-[#142b42] focus-ring"><ArrowUpRight size={14} /> Quote</button>
+        <a href={`tel:+91${site.phone}`} aria-label={`Call Unity Solar at ${site.phoneDisplay}`} className="flex min-h-12 items-center justify-center gap-1 rounded-full bg-[#102b45] whitespace-nowrap px-2 text-xs font-bold !text-white focus-ring"><Phone size={14} /> Call</a>
+        <a href={actionLink} target="_blank" rel="noreferrer" aria-label="Message Unity Solar on WhatsApp" className="flex min-h-12 items-center justify-center gap-1 rounded-full bg-[#087c70] whitespace-nowrap px-2 text-xs font-bold !text-white focus-ring"><MessageCircle size={14} /> WhatsApp</a>
       </div>
     </main>
   );
